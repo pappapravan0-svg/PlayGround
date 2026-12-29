@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NEON 2026 — Dance Club</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23110820%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2732%27 text-anchor=%27middle%27 fill=%27%23ff3aac%27%3EN%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#06020d;font-family:Arial,sans-serif;color:white}
+canvas{display:block}#game{position:fixed;inset:0}#game:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,transparent 38%,rgba(4,0,14,.65) 100%)}
+#hud{position:fixed;z-index:5;inset:0;pointer-events:none;text-shadow:0 2px 10px #000}.brand{position:absolute;left:24px;top:19px;font-weight:950;font-size:19px;letter-spacing:5px}.brand b{color:#ff35b8}.brand small{display:block;margin-top:4px;font-size:9px;color:#aeb0c9;letter-spacing:3px}
+#stats{position:absolute;right:20px;top:18px;display:flex;gap:8px}.stat{min-width:92px;padding:9px 12px;border:1px solid rgba(255,255,255,.12);background:rgba(8,5,20,.58);backdrop-filter:blur(12px);border-radius:10px;font-size:11px}.stat span{display:block;color:#aaaeca;font-size:8px;letter-spacing:2px;margin-bottom:3px}.stat strong{font-size:15px;color:#fff}
+#combo{position:absolute;left:50%;top:62px;transform:translateX(-50%);text-align:center}.comboNum{font-size:38px;font-weight:950;font-style:italic;color:#fff}.comboNum em{color:#ff39b7;font-style:normal}.comboLabel{font-size:8px;letter-spacing:5px;color:#b7b8cb}
+#energy{position:absolute;left:24px;bottom:24px;width:210px}.energyTitle{display:flex;justify-content:space-between;font-size:9px;letter-spacing:2px;margin-bottom:7px}.energyTitle b{color:#48f8ff}.track{height:7px;border-radius:20px;background:rgba(255,255,255,.13);overflow:hidden}.fill{height:100%;width:78%;background:linear-gradient(90deg,#7e3cff,#ff38b8,#ffc55e);box-shadow:0 0 15px #ff38b8}
+#music{position:absolute;right:20px;bottom:24px;width:240px;padding:12px 13px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(8,5,20,.67);backdrop-filter:blur(14px)}#musicHead{display:flex;align-items:center;gap:10px}.cover{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#9a37ff,#ff398e 55%,#ffca59);display:grid;place-items:center;font-weight:950}.now{flex:1}.now small{display:block;font-size:8px;letter-spacing:2px;color:#8e91aa}.now b{display:block;font-size:12px;margin-top:3px}.bars{display:flex;gap:2px;height:18px;align-items:end}.bars i{display:block;width:3px;height:6px;border-radius:2px;background:#56eff7}.bars i:nth-child(2n){height:14px}.bars i:nth-child(3n){height:10px}
+#start{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(45,10,74,.58),rgba(3,1,10,.94));transition:.5s}.startCard{text-align:center}.startCard h1{font-size:clamp(42px,8vw,82px);line-height:.82;margin:0;font-style:italic;letter-spacing:-3px}.startCard h1 span{color:#ff3aac}.startCard p{letter-spacing:5px;font-size:10px;color:#bbb9ca;margin:22px}.startCard button{pointer-events:auto;border:0;border-radius:30px;padding:16px 29px;background:white;color:#17071f;font-size:12px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 35px rgba(255,51,171,.35)}
+#dancePrompt{position:absolute;z-index:8;left:50%;bottom:115px;transform:translateX(-50%) scale(.9);opacity:0;transition:.18s;text-align:center;pointer-events:none}.#dancePrompt.show{opacity:1;transform:translateX(-50%) scale(1)}.key{display:inline-grid;place-items:center;width:44px;height:44px;margin:3px;border-radius:10px;background:rgba(20,12,35,.92);border:1px solid rgba(255,255,255,.18);box-shadow:0 5px 20px #000;font-weight:950}.key.active{background:#ff3aae;border-color:#fff;transform:translateY(-5px)}
+#mobile{display:none;position:absolute;z-index:9;left:14px;bottom:62px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:4px}.pad button{border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(10,6,25,.68);color:white;font-size:16px}.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}
+@media(max-width:700px){#stats{right:10px;top:10px}.stat:nth-child(2){display:none}.stat{min-width:78px}.brand{left:12px;top:12px;font-size:14px}.brand small{display:none}#music{right:10px;bottom:10px;width:190px}#energy{left:12px;bottom:118px;width:150px}#mobile{display:block}.comboNum{font-size:29px}#dancePrompt{bottom:225px}.startCard h1{font-size:48px}}
+</style></head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="brand"><b>NEON</b> 2026<small>UNDERGROUND CLUB</small></div>
+  <div id="stats"><div class="stat"><span>ОЧКИ</span><strong id="score">12 480</strong></div><div class="stat"><span>РЕЙТИНГ</span><strong id="rank">S</strong></div></div>
+  <div id="combo"><div class="comboNum"><em id="comboNum">24</em>×</div><div class="comboLabel">КОМБО</div></div>
+  <div id="energy"><div class="energyTitle"><span>ЭНЕРГИЯ ЗАЛА</span><b id="energyVal">78%</b></div><div class="track"><div class="fill" id="fill"></div></div></div>
+  <div id="music"><div id="musicHead"><div class="cover">2026</div><div class="now"><small>СЕЙЧАС ИГРАЕТ</small><b>Midnight Rush</b></div><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <div id="dancePrompt"><div id="keys"><div class="key" data-key="a">A</div><div class="key" data-key="s">S</div><div class="key" data-key="d">D</div></div></div>
+  <div id="mobile"><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div>
+</div>
+<div id="start"><div class="startCard"><h1>NEON<br><span>2026</span></h1><p>THE FLOOR IS YOURS</p><button id="play">ВОЙТИ В КЛУБ</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const box=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080411);scene.fog=new THREE.FogExp2(0x090412,.018);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,200);camera.position.set(0,7.5,19);camera.lookAt(0,2,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;box.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x7e55ff,0x12081a,1.4));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshStandardMaterial({color:0x10091b,metalness:.65,roughness:.22}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// reflective dance tiles
+for(let x=-13;x<=13;x+=2)for(let z=-10;z<=13;z+=2){let m=new THREE.MeshStandardMaterial({color:(x+z)%4===0?0x25104e:0x160c29,emissive:(x+z)%4===0?0x270650:0x090419,emissiveIntensity:.15,metalness:.5,roughness:.28});let q=new THREE.Mesh(new THREE.BoxGeometry(1.88,.06,1.88),m);q.position.set(x,.03,z);scene.add(q)}
+// club walls and stage
+for(let z=-15;z<16;z+=4){let p=new THREE.Mesh(new THREE.BoxGeometry(.12,5,3.7),new THREE.MeshStandardMaterial({color:0x17102b,emissive:0x190828,emissiveIntensity:.3}));p.position.set(-17,2.5,z);scene.add(p);let p2=p.clone();p2.position.x=17;scene.add(p2)}
+let stage=new THREE.Mesh(new THREE.BoxGeometry(18,1.1,6),new THREE.MeshStandardMaterial({color:0x120819,metalness:.6,roughness:.25}));stage.position.set(0,0.55,-13);stage.receiveShadow=true;scene.add(stage);
+// DJ booth + screen
+let booth=new THREE.Mesh(new THREE.BoxGeometry(8,3,1),new THREE.MeshStandardMaterial({color:0x22113a,emissive:0x35105a,emissiveIntensity:.5}));booth.position.set(0,1.5,-15.5);scene.add(booth);
+let screen=new THREE.Mesh(new THREE.PlaneGeometry(5.8,2.6),new THREE.MeshBasicMaterial({color:0xc129ff,transparent:true,opacity:.55,side:THREE.DoubleSide}));screen.position.set(0,4,-15.35);scene.add(screen);
+for(let i=0;i<12;i++){let r=THREE.MathUtils.degToRad(i*30);let p=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),new THREE.MeshBasicMaterial({color:i%3===0?0xff4aca:i%3===1?0x55eaff:0x9d55ff}));p.position.set(Math.cos(r)*13,7,Math.sin(r)*12-2);scene.add(p)}
+// laser lights
+const lasers=[];for(let i=0;i<7;i++){let g=new THREE.CylinderGeometry(.015,.015,24,6);let mat=new THREE.MeshBasicMaterial({color:i%3===0?0xff32bb:i%3===1?0x45dfff:0x9d55ff,transparent:true,opacity:.42});let l=new THREE.Mesh(g,mat);l.position.set((i-3)*3,7,-13);l.rotation.z=(i-3)*.22;l.rotation.x=-.75;scene.add(l);lasers.push(l)}
+// spotlights
+for(let i=-1;i<=1;i++){let light=new THREE.SpotLight(i===0?0xff40bd:i===-1?0x4edfff:0x9d55ff,50,45,.34,.5,1);light.position.set(i*7,10,-12);light.target.position.set(i*3,0,3);scene.add(light);scene.add(light.target)}
+function avatar(x,z,colors,scale=1){let g=new THREE.Group();let skin=new THREE.MeshStandardMaterial({color:colors[0],roughness:.6});let cloth=new THREE.MeshStandardMaterial({color:colors[1],emissive:colors[1],emissiveIntensity:.12,roughness:.45});let shoe=new THREE.MeshStandardMaterial({color:0x090711});let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),cloth);torso.position.y=2.15;torso.castShadow=true;g.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),skin);head.position.y=3.28;head.castShadow=true;g.add(head);let hair=new THREE.Mesh(new THREE.SphereGeometry(.4,12,8,0,Math.PI*2,0,Math.PI*.55),new THREE.MeshStandardMaterial({color:0x090711,roughness:.8}));hair.position.y=3.43;g.add(hair);
+for(let side of [-1,1]){let arm=new THREE.Group();let upper=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.65,3,7),skin);upper.position.y=-.25;upper.rotation.z=side*.18;arm.add(upper);arm.position.set(side*.58,2.45,0);g.add(arm);arm.userData.arm=1;let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.82,3,7),cloth);leg.position.set(side*.23,.75,0);leg.castShadow=true;g.add(leg);leg.userData.leg=1}
+let h=new THREE.Group();h.userData={arms:g.children.filter(o=>o.type==='Group'),legs:g.children.filter(o=>o.userData.leg)};g.scale.setScalar(scale);g.position.set(x,0,z);scene.add(g);return g}
+const dancers=[];const palette=[[0xb98260,0x5420b9],[0x8c604a,0xff398f],[0xd09a75,0x18bfd2],[0x704737,0xe9a33b],[0xd5b091,0x8248d9],[0x805842,0x38c99d]];
+for(let i=0;i<16;i++){let x=((i%4)-1.5)*3.5+(Math.random()*1.2-.6),z=-6+(Math.floor(i/4))*3+(Math.random()*1-.5);dancers.push(avatar(x,z,palette[i%palette.length],.78+Math.random()*.25))}
+let player=avatar(0,5,[0xe0ad87,0xff3aaa],1.12);player.position.y=.05;
+// confetti
+const conf=[];for(let i=0;i<80;i++){let c=new THREE.Mesh(new THREE.PlaneGeometry(.08,.18),new THREE.MeshBasicMaterial({color:[0xff45b5,0x50ddff,0xffd36b,0x9d55ff][i%4],side:THREE.DoubleSide}));c.position.set((Math.random()-.5)*28,Math.random()*10+2,(Math.random()-.5)*26);scene.add(c);conf.push(c)}
+const keys={};let pointer=false,px=0,py=0,score=12480,combo=24,energy=78,bpmPulse=0;
+addEventListener('keydown',e=>{keys[e.key.toLower]=true;if(['a','s','d'].includes(e.key.toLower()))dance(e.key.toLower())});addEventListener('keyup',e=>keys[e.key.toLower]=false);
+renderer.domElement.addEventListener('pointerdown',e=>{pointer=true;px=e.clientX;py=e.clientY});addEventListener('pointerup',()=>pointer=false);addEventListener('pointermove',e=>{if(pointer){camera.rotation.y-=((e.clientX-px)*.003);px=e.clientX}});
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerdown',()=>keys[b.dataset.dir]=true));document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('pointerup',()=>keys[b.dataset.dir]=false));
+let audioCtx=null,master=null,interval=null;
+function startMusic(){if(audioCtx)return;audioCtx=new (window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=.12;master.connect(audioCtx.destination);
+let step=0;interval=setInterval(()=>{if(audioCtx.state==='suspended')return;let t=audioCtx.currentTime;const kick=audioCtx.createOscillator(),kg=audioCtx.createGain();kick.frequency.setValueAtTime(150,t);kick.frequency.exponentialRampToValueAtTime(45,t+.12);kg.gain.setValueAtTime(.9,t);kg.gain.exponentialRampToValueAtTime(.01,t+.18);kick.connect(kg).connect(master);kick.start(t);kick.stop(t+.2);
+if(step%2===0){let bass=audioCtx.createOscillator(),bg=audioCtx.createGain();bass.type='sawtooth';bass.frequency.value=[55,55,65.41,73.42][(step/2)%4];bg.gain.setValueAtTime(.35,t);bg.gain.exponentialRampToValueAtTime(.01,t+.18);bass.connect(bg).connect(master);bass.start(t);bass.stop(t+.2)}if(step%4===2||step%4===3){let h=audioCtx.createOscillator(),hg=audioCtx.createGain();h.type='square';h.frequency.value=220*[1,1.25,1.5,1.8][(step/4)%4];hg.gain.setValueAtTime(.035,t);hg.gain.exponentialRampToValueAtTime(.01,t+.08);h.connect(hg).connect(master);h.start(t);h.stop(t+.09)}step++},300)}
+document.getElementById('play').addEventListener('click',()=>{document.getElementById('start').style.opacity=0;setTimeout(()=>document.getElementById('start').remove(),500);startMusic();document.getElementById('dancePrompt').style.opacity=1});
+let danceTimeout;
+function dance(k){let el=document.querySelector(`[data-key="${k}"]`);if(el){el.classList.add('active');clearTimeout(danceTimeout);danceTimeout=setTimeout(()=>el.classList.remove('active'),180)}score+=90;combo++;energy=Math.min(100,energy+.4);document.getElementById('score').textContent=score.toLocaleString('ru-RU');document.getElementById('comboNum').textContent=combo;document.getElementById('energyVal').textContent=Math.round(energy)+'%';document.getElementById('fill').style.width=energy+'%';player.rotation.y=k==='a'?-.35:k==='d'?+.35:0}
+let clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let t=clock.elapsedTime;let speed=.028;
+let dx=(keys.d||keys.right?1:0)-(keys.a||keys.left?1:0),dz=(keys.s||keys.down?1:0)-(keys.w||keys.up?1:0);player.position.x=THREE.MathUtils.clamp(player.position.x+dx*speed,-13,13);player.position.z=THREE.MathUtils.clamp(player.position.z+dz*speed,-9,12);if(dx||dz)player.position.y=.05+Math.abs(Math.sin(t*8))*0.13;
+player.rotation.z=dx*-.08;player.rotation.y+=(dz*.15-player.rotation.y)*.04;
+let beat=Math.sin(t*6.28);bpmPulse=beat>.8?1:0;player.children.forEach((o,i)=>{if(o.type==='Group')o.rotation.z=Math.sin(t*7+(i%2)*Math.PI)*.55});dancers.forEach((d,i)=>{d.position.y=Math.abs(Math.sin(t*5+i))*0.12;d.rotation.z=Math.sin(t*4+i*.7)*.08;d.rotation.y=Math.sin(t*2+i)*.22;d.children.forEach((o,j)=>{if(o.type==='Group')o.rotation.z=Math.sin(t*6+i+j)*.7})});
+lasers.forEach((l,i)=>{l.rotation.z+=Math.sin(t*.7+i)*.003;l.rotation.x=.2*Math.sin(t*.8+i)});screen.material.color.setHSL((t*.03)%1,.9,.55);renderer.toneMappingExposure=1.18+bpmPulse*.18;
+conf.forEach((c,i)=>{c.position.y-=.012+(i%5)*.004;c.position.x+=Math.sin(t+i)*.003;if(c.position.y<.1)c.position.y=11+Math.random()*2;c.rotation.x=t+i;c.rotation.z=t*.5+i});
+camera.position.x+=(player.position.x*.35-camera.position.x)*.025;camera.position.z+=(19+(player.position.z*.12)-camera.position.z)*.025;camera.lookAt(player.position.x*.3,2,player.position.z*.15);
+renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
