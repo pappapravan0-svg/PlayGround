@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111326" />
+  <title>Комната полного покоя</title>
+  <style>
+    :root{--ink:#edf1ff;--muted:#9ea9c9;--gold:#ddb878;--violet:#8e94c5;--panel:rgba(16,18,39,.72)}
+    *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden} body{font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:#090a18}
+    button{font:inherit;color:inherit}
+    .game{position:relative;width:100%;height:100%;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#20213d 0%,#12132b 58%,#080917 100%)}
+    .sky{position:absolute;inset:0;z-index:-3;background:radial-gradient(ellipse at 72% 25%,rgba(126,132,186,.14),transparent 28%),linear-gradient(155deg,#25284a,#11132b 65%,#090a19)}
+    .stars{position:absolute;inset:0;z-index:-2;opacity:.7;background-image:radial-gradient(circle,#fff 0 1px,transparent 1.5px),radial-gradient(circle,#bfc7ff 0 1px,transparent 1.5px);background-size:137px 123px,193px 171px;background-position:12px 21px,67px 44px;transition:opacity 1.8s}
+    .stars.off{opacity:.12}
+    .room{position:absolute;left:50%;bottom:0;width:min(1120px,94vw);height:min(760px,82vh);transform:translateX(-50%);perspective:900px}
+    .wall{position:absolute;inset:0 2% 19%;border:1px solid rgba(207,211,243,.09);border-radius:48% 48% 8px 8px/10% 10% 8px 8px;background:linear-gradient(180deg,rgba(63,65,105,.2),rgba(20,22,48,.1));box-shadow:inset 0 0 90px rgba(7,8,26,.34)}
+    .floor{position:absolute;left:-8%;right:-8%;bottom:-10%;height:34%;transform:perspective(600px) rotateX(62deg);transform-origin:bottom;background:linear-gradient(135deg,rgba(138,137,170,.12),rgba(38,39,71,.38)),repeating-linear-gradient(90deg,transparent 0 105px,rgba(205,207,229,.055) 106px 108px);border-top:1px solid rgba(204,207,235,.12)}
+    .window{position:absolute;left:14%;top:13%;width:32%;height:43%;border:14px solid #17182e;border-radius:120px 120px 16px 16px;overflow:hidden;box-shadow:0 20px 60px rgba(4,5,18,.45),0 0 0 1px rgba(215,217,244,.12);background:linear-gradient(145deg,#34385d,#15172f 75%)}
+    .window:before{content:"";position:absolute;left:50%;top:0;width:4px;height:100%;background:#17182e;box-shadow:-2px 0 rgba(215,217,244,.08)}
+    .window:after{content:"";position:absolute;left:0;right:0;top:54%;height:4px;background:#17182e}
+    .moon{position:absolute;right:12%;top:10%;width:54px;height:54px;border-radius:50%;background:#eee3b2;box-shadow:0 0 28px rgba(238,227,178,.55);transition:.8s}
+    .curtain{position:absolute;top:-11px;width:20%;height:105%;background:linear-gradient(90deg,#17182f,#4b4c69 48%,#242642);opacity:.95}.curtain.left{left:-17px;clip-path:polygon(0 0,100% 0,72% 100%,0 100%)}.curtain.right{right:-17px;clip-path:polygon(0 0,100% 0,100% 100%,28% 100%)}
+    .shelf{position:absolute;right:13%;top:25%;width:25%;height:8px;border-radius:50%;background:#34364e;box-shadow:0 9px 20px rgba(4,5,17,.5)}
+    .plant{position:absolute;right:14%;bottom:23%;width:70px;height:150px}.leaf{position:absolute;bottom:25px;left:34px;width:26px;height:62px;border-radius:100% 0 100% 0;background:#59635d;transform-origin:bottom}.leaf:nth-child(1){transform:rotate(-47deg)}.leaf:nth-child(2){transform:rotate(-18deg);height:80px}.leaf:nth-child(3){transform:rotate(28deg);height:74px}.leaf:nth-child(4){transform:rotate(58deg);height:58px}.pot{position:absolute;bottom:0;width:66px;height:44px;clip-path:polygon(8% 0,92% 0,76% 100%,24% 100%);background:#898091}
+    .lamp{position:absolute;right:25%;bottom:21%;width:75px;height:190px}.lamp-shade{position:absolute;top:0;width:75px;height:58px;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#c8ad77,#e7cf9b,#aa9062);box-shadow:0 10px 35px rgba(224,197,133,.13)}.lamp-stem{position:absolute;top:56px;left:35px;width:5px;height:115px;background:#807c69}.lamp-base{position:absolute;bottom:0;left:10px;width:56px;height:10px;border-radius:50%;background:#817b69}
+    .bed{position:absolute;left:37%;bottom:17%;width:47%;height:160px}.headboard{position:absolute;left:0;bottom:20px;width:100%;height:118px;border-radius:70px 70px 8px 8px;background:linear-gradient(160deg,#474963,#292b4a);border:1px solid rgba(226,228,249,.12);box-shadow:0 18px 35px rgba(4,5,18,.5)}.mattress{position:absolute;left:5%;bottom:0;width:90%;height:67px;border-radius:40% 40% 12px 12px/55% 55% 12px 12px;background:#77799a;box-shadow:inset 0 10px 20px rgba(238,239,252,.12)}.blanket{position:absolute;left:12%;bottom:-2px;width:76%;height:62px;border-radius:55% 55% 12px 12px;background:linear-gradient(155deg,#5d607e,#363951);box-shadow:0 9px 20px rgba(3,4,15,.35)}.pillow{position:absolute;left:36%;bottom:55px;width:36%;height:46px;border-radius:50%;background:#d1d0c1;box-shadow:0 5px 15px rgba(4,5,18,.28)}
+    .rug{position:absolute;left:26%;bottom:7%;width:58%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#66617a 0 20%,#46465e 21% 48%,transparent 49%)}
+    .ui{position:absolute;z-index:5}.topbar{top:max(22px,env(safe-area-inset-top));left:26px;right:26px;display:flex;justify-content:space-between;align-items:flex-start}.brand{display:flex;gap:12px;align-items:center}.brand-mark{width:38px;height:38px;border:1px solid rgba(226,228,249,.25);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:19px}.brand-text{font-size:12px;letter-spacing:.22em;text-transform:uppercase}.brand-text small{display:block;margin-top:5px;color:var(--muted);font-size:9px;letter-spacing:.16em}
+    .actions{display:flex;gap:8px}.icon-btn{width:42px;height:42px;border:1px solid rgba(225,227,248,.16);border-radius:50%;background:rgba(14,15,35,.42);backdrop-filter:blur(8px);cursor:pointer;display:grid;place-items:center;transition:.25s}.icon-btn:hover{background:rgba(89,91,128,.28);transform:translateY(-2px)}
+    .status{left:26px;bottom:max(26px,env(safe-area-inset-bottom));width:260px;border:1px solid rgba(225,227,248,.12);background:var(--panel);backdrop-filter:blur(14px);border-radius:18px;padding:15px 17px}.status-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted)}.status-head b{color:var(--ink);font-size:13px}.bar{height:4px;margin-top:12px;border-radius:5px;background:#292b48;overflow:hidden}.bar i{display:block;width:0;height:100%;border-radius:5px;background:linear-gradient(90deg,#7279a9,var(--gold));transition:width .8s}
+    .ritual{right:26px;bottom:max(26px,env(safe-area-inset-bottom));width:320px;border:1px solid rgba(225,227,248,.12);background:var(--panel);backdrop-filter:blur(14px);border-radius:22px;padding:18px}.ritual-title{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}.ritual-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.ritual button{height:70px;border:1px solid rgba(225,227,248,.12);border-radius:14px;background:rgba(35,37,66,.58);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;transition:.25s}.ritual button span{font-size:20px}.ritual button:hover,.ritual button.done{border-color:rgba(221,184,120,.55);background:rgba(90,82,76,.32);transform:translateY(-2px)}
+    .whisper{position:absolute;left:50%;top:24%;transform:translate(-50%,10px);z-index:6;text-align:center;opacity:0;pointer-events:none;transition:.8s}.whisper.show{opacity:1;transform:translate(-50%,0)}.whisper p{margin:0;font-size:clamp(19px,2.4vw,30px);font-style:italic;text-shadow:0 2px 18px #090a18}.whisper small{display:block;margin-top:8px;color:var(--muted);font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+    .dream{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(7,8,21,.78);backdrop-filter:blur(18px);opacity:0;pointer-events:none;transition:.9s}.dream.show{opacity:1;pointer-events:auto}.dream-card{text-align:center}.dream-card .moon-big{width:110px;height:110px;margin:0 auto 24px;border-radius:50%;background:#ebe3c2;box-shadow:0 0 80px rgba(223,210,169,.25)}.dream-card h1{font-size:clamp(38px,7vw,74px);font-weight:400;margin:0}.dream-card p{color:var(--muted);font-size:13px;letter-spacing:.18em;text-transform:uppercase}.dream-card button{margin-top:24px;border:1px solid rgba(225,227,248,.2);border-radius:50px;background:transparent;padding:13px 22px;cursor:pointer}
+    .firefly{position:absolute;width:3px;height:3px;border-radius:50%;background:#dac58e;box-shadow:0 0 10px #dac58e;z-index:-1;animation:float 8s ease-in-out infinite}@keyframes float{50%{transform:translate(22px,-34px);opacity:.35}}
+    @media(max-width:760px){.room{width:110vw;height:75vh}.window{width:29%;height:34%;left:8%}.bed{left:35%;width:56%;bottom:19%}.shelf,.plant{display:none}.lamp{right:20%;bottom:23%;transform:scale(.78);transform-origin:bottom}.status{width:190px}.ritual{width:230px}.ritual button{height:58px}.ritual button span{font-size:16px}.topbar{left:14px;right:14px}.status{left:14px}.ritual{right:14px}.brand-text{display:none}}
+    @media(max-width:520px){.status{bottom:16px}.ritual{bottom:102px}.ritual-row{grid-template-columns:repeat(3,66px)}.ritual{width:214px}.room{height:70vh}.bed{bottom:21%;left:31%;width:62%}.window{left:5%;width:32%;top:14%}.lamp{display:none}.whisper{top:17%;width:80%}}
+  </style>
+</head>
+<body>
+<div class="game" id="game">
+  <div class="sky"></div><div class="stars" id="stars"></div>
+  <div class="room">
+    <div class="wall"></div><div class="floor"></div>
+    <div class="window"><div class="moon"></div><div class="curtain left"></div><div class="curtain right"></div></div>
+    <div class="shelf"></div>
+    <div class="plant"><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="leaf"></i><i class="pot"></i></div>
+    <div class="lamp"><div class="lamp-shade"></div><div class="lamp-stem"></div><div class="lamp-base"></div></div>
+    <div class="rug"></div>
+    <div class="bed"><div class="headboard"></div><div class="mattress"></div><div class="blanket"></div><div class="pillow"></div></div>
+  </div>
+  <div class="ui topbar"><div class="brand"><div class="brand-mark">☾</div><div class="brand-text">Покой<small>комната сна</small></div></div><div class="actions"><button class="icon-btn" id="sound" aria-label="Звук">◦</button><button class="icon-btn" id="reset" aria-label="Начать заново">↺</button></div></div>
+  <div class="ui status"><div class="status-head"><span>Покой комнаты</span><b id="percent">0%</b></div><div class="bar"><i id="progress"></i></div></div>
+  <div class="ui ritual"><div class="ritual-title">маленькие ритуалы</div><div class="ritual-row"><button data-action="breath"><span>◯</span>Дышать</button><button data-action="listen"><span>≈</span>Слушать</button><button data-action="dim"><span>☾</span>Приглушить</button></div></div>
+  <div class="whisper" id="whisper"><p id="quote">Всё может подождать.</p><small id="quoteSub">на один выдох</small></div>
+  <div class="dream" id="dream"><div class="dream-card"><div class="moon-big"></div><h1>Спокойной ночи</h1><p>ты сделал достаточно</p><button id="again">Остаться сном</button></div></div>
+</div>
+<script>
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const state=JSON.parse(localStorage.getItem('quiet-room')||'{"done":[],"progress":0}');
+  const quotes={breath:['Медленно. Без торопливости.','три спокойных выдоха'],listen:['Услышь тишину под звуками.','она всегда была рядом'],dim:['Свет становится мягче.','миру можно померкнуть']};
+  let audioCtx=null,noise=null,ambient=false;
+  function save(){localStorage.setItem('quiet-room',JSON.stringify(state))}
+  function update(){const n=state.done.length, p=n===3?100:n*28;state.progress=p;$('#progress').style.width=p+'%';$('#percent').textContent=p+'%';$$('.ritual button').forEach(b=>b.classList.toggle('done',state.done.includes(b.dataset.action)));if(n===3)setTimeout(()=>$('#dream').classList.add('show'),900);save()}
+  function whisper(action){const [q,s]=quotes[action];$('#quote').textContent=q;$('#quoteSub').textContent=s;$('#whisper').classList.add('show');clearTimeout(window._whisper);window._whisper=setTimeout(()=>$('#whisper').classList.remove('show'),3600)}
+  $$('.ritual button').forEach(b=>b.addEventListener('click',()=>{const action=b.dataset.action;if(!state.done.includes(action))state.done.push(action);if(action==='dim'){$('#stars').classList.add('off');document.query('.moon')?.style.setProperty('opacity','.45')}whisper(action);update()}));
+  $('#reset').addEventListener('click',()=>{state.done=[];state.progress=0;$('#stars').classList.remove('off');$('#dream').classList.remove('show');update()});
+  $('#again').addEventListener('click',()=>$('#dream').classList.remove('show'));
+  function ambientSound(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(ambient){noise.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.3);ambient=false;$('#sound').textContent='◦';return}const buf=audioCtx.createBuffer(1,audioCtx.sampleRate*3,audioCtx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.08;noise=audioCtx.createBufferSource();noise.buffer=buf;noise.loop=true;const gain=audioCtx.createGain();gain.gain.value=.12;noise.connect(gain).connect(audioCtx.destination);noise.start();noise.gain=gain;ambient=true;$('#sound').textContent='◉'}
+  $('#sound').addEventListener('click',ambientSound);
+  for(let i=0;i<18;i++){const f=document.createElement('i');f.className='firefly';f.style.left=(20+Math.random()*65)+'%';f.style.top=(20+Math.random()*55)+'%';f.style.animationDelay=(-Math.random()*8)+'s';f.style.animationDuration=(6+Math.random()*7)+'s';$('#game').appendChild(f)}
+  update();
+</script>
+</body>
+</html>
